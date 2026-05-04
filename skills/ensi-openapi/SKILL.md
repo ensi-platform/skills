@@ -233,21 +233,20 @@ EntitiesSearch:
 ### Структура enum файла
 
 ```yaml
-EntityStatusEnum:
-  type: integer
-  enum:
-    - 1
-    - 2
-    - 3
-  description: Статус сущности
-  x-enum-varnames:
-    - ACTIVE
-    - INACTIVE
-    - DELETED
-  x-enum-descriptions:
-    - Активный
-    - Неактивный
-    - Удален
+type: integer
+enum:
+  - 1
+  - 2
+  - 3
+description: Статус сущности
+x-enum-varnames:
+  - ACTIVE
+  - INACTIVE
+  - DELETED
+x-enum-descriptions:
+  - Активный
+  - Неактивный
+  - Удален
 ```
 
 ### Добавление enum в спецификацию
