@@ -51,6 +51,17 @@ npx skills add ensi-platform/skills
 | **ensi-query-builder** | Create and modify Query classes for spatie/laravel-query-builder. Work with filters, sorting, includes. |
 | **ensi-kafka** | Work with Kafka in Ensi Laravel services. Create producers, consumers, observers, payloads. |
 
+### Ensi Admin Frontend
+
+| Skill | Description |
+|-------|-------------|
+| **ensi-admin-frontend-pages** | Create and modify admin-gui pages (Next.js Pages Router). ListBuilder, PageWrapper, FormWrapper, detail pages with tabs, CRUD screens. |
+| **ensi-admin-frontend-api** | API layer for admin-gui: React Query hooks, useAuthApiClient, :search/:meta/CRUD endpoints, domain types in src/api/. |
+
+```bash
+npx skills add ensi-platform/skills --skill ensi-admin-frontend-pages --skill ensi-admin-frontend-api
+```
+
 ### DevOps
 
 | Skill | Description |
