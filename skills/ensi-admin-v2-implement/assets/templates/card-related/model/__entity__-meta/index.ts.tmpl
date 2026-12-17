@@ -1,0 +1,42 @@
+// Эталон в коде: src/pages/customer/model/address-meta и favorite-meta
+// Отдельного маршрута витрины нет.
+// Плейсхолдеры: __Entity__, __entity__. Заголовок удали при переносе.
+
+import { type Field, type GetResourceMetaResponse1Data } from '@shared/api';
+import { m } from '@shared/lib';
+
+const column = ({
+    code,
+    name,
+    type,
+    sort = false,
+}: {
+    code: string;
+    name: string;
+    type: string;
+    sort?: boolean;
+}): Field => ({
+    code,
+    name,
+    list: true,
+    type,
+    is_object: false,
+    is_array: false,
+    include: null,
+    sort,
+    ...(sort ? { sort_key: code } : {}),
+    filter: null,
+});
+
+const __entity__RelatedMeta = (): GetResourceMetaResponse1Data => ({
+    detail_link: 'id',
+    default_sort: 'id',
+    default_list: ['id', 'name'],
+    default_filter: [],
+    fields: [
+        column({ code: 'id', name: m['common.detail.id'](), type: 'int', sort: true }),
+        column({ code: 'name', name: m['__entity__.detail.name'](), type: 'string' }),
+    ],
+});
+
+export { __entity__RelatedMeta };

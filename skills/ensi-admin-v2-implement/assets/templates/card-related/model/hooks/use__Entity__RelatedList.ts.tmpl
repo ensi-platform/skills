@@ -1,0 +1,33 @@
+// Эталон в коде: src/pages/customer/model/hooks/useCustomerAddressesList.ts
+// Плейсхолдеры: __Entity__, __entity__. Заголовок удали при переносе.
+
+import { useMemo } from 'react';
+
+import { useRouterState } from '@tanstack/react-router';
+
+import { search__Entity__Related } from '@entities/__entity__';
+
+import { type IMetaSearchBody, type IMetaSearchResponse, useMetaList, useQueryAdapter, useStorageAdapter } from '@shared/lib';
+
+import { __entity__RelatedMeta } from '../__entity__-meta';
+
+const searchRelated = async (body: IMetaSearchBody): Promise<IMetaSearchResponse> => search__Entity__Related(body);
+
+const use__Entity__RelatedList = (ownerId?: number) => {
+    const pathname = useRouterState({ select: state => state.location.pathname });
+    const meta = useMemo(() => __entity__RelatedMeta(), []);
+    const queryAdapter = useQueryAdapter();
+    const storageAdapter = useStorageAdapter(`meta:${pathname}:related:${ownerId ?? ''}`);
+    const extraFilter = useMemo(() => (ownerId === undefined ? undefined : { owner_id: ownerId }), [ownerId]);
+    const list = useMetaList({
+        meta,
+        search: searchRelated,
+        extraFilter,
+        adapters: [queryAdapter, storageAdapter],
+        enabled: ownerId !== undefined,
+    });
+
+    return { list };
+};
+
+export { use__Entity__RelatedList };

@@ -1,0 +1,61 @@
+// Эталон в коде: src/pages/showcase-list-bulk (маршрут /showcase/list/bulk)
+// Также: src/pages/template-records
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type FC } from 'react';
+
+import { useQueryClient } from '@tanstack/react-query';
+
+import { Button } from '@ensi-platform/admin-ui/button';
+import { useToast } from '@ensi-platform/admin-ui/toast';
+
+import { useBulkSelection } from '@widgets/table';
+
+import { delete__Entity__Records, patch__Entity__Records } from '@entities/__entity__';
+
+import { m, metaListKey, queryErrorMessage } from '@shared/lib';
+
+const selectedIds = (rows: Record<string, unknown>[]) =>
+    rows.flatMap(row => {
+        const id = Number(row.id);
+
+        return Number.isFinite(id) ? [id] : [];
+    });
+
+/** Панель выбора: читает выбор через `useBulkSelection`, после действия сбрасывает выбор и обновляет список. */
+const BulkActions: FC = () => {
+    const { rows, clear } = useBulkSelection();
+    const { appendToast } = useToast();
+    const queryClient = useQueryClient();
+    const ids = selectedIds(rows);
+    const run = async (action: () => Promise<void>) => {
+        try {
+            await action();
+        } catch (error) {
+            appendToast({ title: queryErrorMessage(error, m['common.detail.saveError']()), variant: 'danger' });
+
+            return;
+        }
+
+        clear();
+        queryClient.invalidateQueries({ queryKey: metaListKey }).catch(() => undefined);
+    };
+
+    return (
+        <>
+            <Button
+                size="sm"
+                type="button"
+                variant="secondary"
+                onClick={() => run(() => patch__Entity__Records(ids, { active: true }))}
+            >
+                {m['__entity__.list.activate']()}
+            </Button>
+            <Button size="sm" type="button" variant="danger" onClick={() => run(() => delete__Entity__Records(ids))}>
+                {m['__entity__.list.delete']()}
+            </Button>
+        </>
+    );
+};
+
+export default BulkActions;

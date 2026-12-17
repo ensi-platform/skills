@@ -1,0 +1,24 @@
+// Эталон в коде: src/pages/showcase-partial (маршрут /showcase/card/partial/1)
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type FC } from 'react';
+
+import { FormNumberInput } from '@ensi-platform/admin-ui/number-input';
+
+import { m } from '@shared/lib';
+
+interface IItemAmountProps {
+    canEdit: boolean;
+    index: number;
+}
+
+const ItemAmount: FC<IItemAmountProps> = ({ canEdit, index }) => (
+    <FormNumberInput
+        aria-label={m['__entity__.field.amount']()}
+        disabled={!canEdit}
+        name={`items.${index}.amount`}
+        size="sm"
+    />
+);
+
+export default ItemAmount;

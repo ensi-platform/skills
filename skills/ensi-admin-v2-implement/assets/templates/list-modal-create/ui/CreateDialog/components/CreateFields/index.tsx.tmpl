@@ -1,0 +1,21 @@
+import { type FC } from 'react';
+
+import { GridLayout } from '@ensi-platform/admin-ui/grid-layout';
+import { FormInput } from '@ensi-platform/admin-ui/input';
+import { FormSelect } from '@ensi-platform/admin-ui/select';
+import { FormTextArea } from '@ensi-platform/admin-ui/textarea';
+
+import { m } from '@shared/lib';
+
+import { __entity__KindOptions } from '../../../../model/__entity__-form';
+
+/** Эталон правила D-57: поля в `Modal.Body` обёрнуты в `GridLayout cols={1} gap={16}`. */
+const CreateFields: FC = () => (
+    <GridLayout cols={1} gap={16}>
+        <FormInput label={m['__entity__.field.name']()} name="name" />
+        <FormSelect label={m['__entity__.field.kind']()} name="kind" options={__entity__KindOptions()} />
+        <FormTextArea label={m['__entity__.field.description']()} name="description" />
+    </GridLayout>
+);
+
+export default CreateFields;

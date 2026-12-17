@@ -1,0 +1,54 @@
+// Эталон в коде: src/pages/showcase-partial (маршрут /showcase/card/partial/1)
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { useRef } from 'react';
+
+import { patch__Entity__Record } from '@entities/__entity__';
+
+import { type T__Entity__FormValues, to__Entity__MainBody } from '../__entity__-form';
+import { save__Entity__ } from '../save-__entity__';
+import { readAppliedBaseline, savePartial } from '../save-partial';
+
+interface IUseSavePartial {
+    id?: number;
+    initialValues: T__Entity__FormValues;
+}
+
+interface IApplied {
+    id: number;
+    values: T__Entity__FormValues;
+}
+
+/** Отправка формы в два шага. После обрыва база повтора — то, что уже записано (`appliedRef`), а не исходные значения. */
+const useSavePartial = ({ id, initialValues }: IUseSavePartial) => {
+    const appliedRef = useRef<IApplied | null>(null);
+
+    return async (values: T__Entity__FormValues) => {
+        if (id === undefined) return save__Entity__(values, initialValues);
+
+        const baseline = appliedRef.current?.id === id ? appliedRef.current.values : initialValues;
+
+        try {
+            await savePartial({
+                values,
+                baseline,
+                steps: {
+                    patchMain: next => patch__Entity__Record(id, to__Entity__MainBody(next)),
+                    patchItems: items => patch__Entity__Record(id, { items }),
+                },
+            });
+        } catch (error) {
+            const applied = readAppliedBaseline(error);
+
+            if (applied) appliedRef.current = { id, values: applied };
+
+            throw error;
+        }
+
+        appliedRef.current = null;
+
+        return { id };
+    };
+};
+
+export { useSavePartial };

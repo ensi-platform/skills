@@ -1,0 +1,34 @@
+// Эталон в коде: src/pages/customer/ui/Addresses/components/AddressBulk
+// Плейсхолдеры: __Entity__. Заголовок удали при переносе.
+
+import { type FC } from 'react';
+
+import { Button } from '@ensi-platform/admin-ui/button';
+
+import { useBulkSelection } from '@widgets/table';
+
+import { m } from '@shared/lib';
+
+interface IRelatedBulkProps {
+    onDelete: (ids: number[], onDone: () => void) => void;
+}
+
+const selectedIds = (rows: Record<string, unknown>[]) =>
+    rows.flatMap(row => {
+        const id = Number(row.id);
+
+        return Number.isFinite(id) ? [id] : [];
+    });
+
+const RelatedBulk: FC<IRelatedBulkProps> = ({ onDelete }) => {
+    const { rows, clear } = useBulkSelection();
+    const ids = selectedIds(rows);
+
+    return (
+        <Button disabled={ids.length === 0} size="sm" type="button" variant="danger" onClick={() => onDelete(ids, clear)}>
+            {m['common.control.delete']()}
+        </Button>
+    );
+};
+
+export default RelatedBulk;

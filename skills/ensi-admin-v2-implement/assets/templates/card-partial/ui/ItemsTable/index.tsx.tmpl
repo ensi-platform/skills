@@ -1,0 +1,73 @@
+// Эталон в коде: src/pages/showcase-partial (маршрут /showcase/card/partial/1)
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type FC } from 'react';
+
+import { Button } from '@ensi-platform/admin-ui/button';
+import { useFormContext, useWatch } from '@ensi-platform/admin-ui/form';
+
+import { m } from '@shared/lib';
+import { Table, type ITableColumn } from '@shared/ui';
+
+import { type T__Entity__FormValues } from '../../model/__entity__-form';
+
+import ItemAmount from './components/ItemAmount';
+import ItemName from './components/ItemName';
+import ItemRemove from './components/ItemRemove';
+import styles from './styles.module.css';
+
+type TItem = T__Entity__FormValues['items'][number];
+
+interface IItemsTableProps {
+    canEdit: boolean;
+}
+
+const itemColumns = (items: TItem[], canEdit: boolean, remove: (id: number) => void): ITableColumn<TItem>[] => [
+    { id: 'id', header: m['common.detail.id'](), noWrap: true, width: '6rem', cell: row => row.id },
+    {
+        id: 'name',
+        header: m['__entity__.field.name'](),
+        cell: row => <ItemName canEdit={canEdit} index={items.indexOf(row)} />,
+    },
+    {
+        id: 'amount',
+        header: m['__entity__.field.amount'](),
+        width: '10rem',
+        cell: row => <ItemAmount canEdit={canEdit} index={items.indexOf(row)} />,
+    },
+    {
+        id: 'remove',
+        header: '',
+        noWrap: true,
+        width: '8rem',
+        cell: row => <ItemRemove canEdit={canEdit} onRemove={() => remove(row.id)} />,
+    },
+];
+
+/** Массив формы в таблице: ячейки пишут `items.<i>.<поле>`, добавление и удаление — через `setValue` с `shouldDirty`. */
+const ItemsTable: FC<IItemsTableProps> = ({ canEdit }) => {
+    const { setValue } = useFormContext<T__Entity__FormValues>();
+    const items = useWatch<T__Entity__FormValues, 'items'>({ name: 'items' }) ?? [];
+    const write = (next: TItem[]) => setValue('items', next, { shouldDirty: true, shouldValidate: true });
+    const add = () => {
+        const id = items.reduce((max, item) => Math.max(max, item.id), 0) + 1;
+
+        write([...items, { id, name: '', amount: null }]);
+    };
+
+    return (
+        <div className={styles.root}>
+            <Button disabled={!canEdit} size="sm" type="button" variant="secondary" onClick={add}>
+                {m['common.control.add']()}
+            </Button>
+            <Table
+                columns={itemColumns(items, canEdit, id => write(items.filter(item => item.id !== id)))}
+                emptyTitle={m['common.table.noNotes']()}
+                fill={false}
+                rows={items}
+            />
+        </div>
+    );
+};
+
+export default ItemsTable;

@@ -1,0 +1,71 @@
+// Эталон в коде: src/pages/showcase-full (маршрут /showcase/card/full/1)
+// Также: src/pages/template-record
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type FC, useState } from 'react';
+
+import { CrudDetailPage } from '@widgets/crud-detail-page';
+
+import { m } from '@shared/lib';
+
+import { use__Entity__DetailPage } from './model/hooks/use__Entity__DetailPage';
+import { useClearItemsDialog } from './ui/ClearItemsDialog/hooks/useClearItemsDialog';
+import FullBody from './ui/FullBody';
+import __Entity__Aside from './ui/__Entity__Aside';
+import { useKindDialog } from './ui/KindDialog/hooks/useKindDialog';
+
+/** Эталон «всё сразу»: вкладки, массив формы, чтение, связанные товары, диалоги, частичное сохранение, удаление. */
+const __Entity__DetailPage: FC = () => {
+    const { record, detail, page } = use__Entity__DetailPage();
+    const openKind = useKindDialog();
+    const openClear = useClearItemsDialog();
+    const [pickerOpen, setPickerOpen] = useState(false);
+    const ownerId = page.route.isCreation ? undefined : page.route.id;
+
+    return (
+        <CrudDetailPage {...page}>
+            {detail.canEdit || detail.canDelete ? (
+                <CrudDetailPage.Header>
+                    <CrudDetailPage.Actions>
+                        {detail.canEdit ? (
+                            <CrudDetailPage.Actions.Item
+                                disabled={ownerId === undefined}
+                                onClick={() =>
+                                    ownerId !== undefined && openKind({ recordId: ownerId, kind: record?.kind ?? null })
+                                }
+                            >
+                                {m['showcase.dialogs.kindTitle']()}
+                            </CrudDetailPage.Actions.Item>
+                        ) : null}
+                        {detail.canEdit ? (
+                            <CrudDetailPage.Actions.Item
+                                disabled={ownerId === undefined}
+                                onClick={() => ownerId !== undefined && openClear({ recordId: ownerId })}
+                            >
+                                {m['showcase.dialogs.clearTitle']()}
+                            </CrudDetailPage.Actions.Item>
+                        ) : null}
+                        {detail.canEdit && detail.canDelete ? <CrudDetailPage.Actions.Separator /> : null}
+                        {detail.canDelete ? (
+                            <CrudDetailPage.DeleteAction>{m['common.control.delete']()}</CrudDetailPage.DeleteAction>
+                        ) : null}
+                    </CrudDetailPage.Actions>
+                </CrudDetailPage.Header>
+            ) : null}
+            <FullBody
+                canEdit={detail.canEdit}
+                canView={detail.canView && ownerId !== undefined}
+                ownerId={ownerId}
+                pickerOpen={pickerOpen}
+                rows={record?.items ?? []}
+                onAdd={() => setPickerOpen(true)}
+                onClosePicker={() => setPickerOpen(false)}
+            />
+            <CrudDetailPage.Aside>
+                <__Entity__Aside id={ownerId} record={record} />
+            </CrudDetailPage.Aside>
+        </CrudDetailPage>
+    );
+};
+
+export default __Entity__DetailPage;

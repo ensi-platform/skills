@@ -1,0 +1,55 @@
+// Эталон в коде: src/pages/showcase-full (маршрут /showcase/card/full/1)
+// Также: src/pages/template-record
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type T__Entity__FormValues, to__Entity__MainBody } from '../__entity__-form';
+
+interface IPartialSteps {
+    patchMain: (values: T__Entity__FormValues) => Promise<unknown>;
+    patchItems: (items: T__Entity__FormValues['items']) => Promise<unknown>;
+}
+
+interface ISavePartialParams {
+    values: T__Entity__FormValues;
+    baseline: T__Entity__FormValues;
+    steps: IPartialSteps;
+}
+
+interface IWithBaseline {
+    appliedBaseline: T__Entity__FormValues;
+}
+
+const same = (left: unknown, right: unknown) => JSON.stringify(left) === JSON.stringify(right);
+
+const withBaseline = (error: unknown, applied: T__Entity__FormValues): Error =>
+    Object.assign(error instanceof Error ? error : new Error(String(error)), { appliedBaseline: applied });
+
+/** Что уже записано на сервере, когда сохранение оборвалось на втором шаге. `undefined`, если ничего. */
+const readAppliedBaseline = (error: unknown): T__Entity__FormValues | undefined =>
+    typeof error === 'object' && error !== null && 'appliedBaseline' in error
+        ? (error as IWithBaseline).appliedBaseline
+        : undefined;
+
+/**
+ * Сохранение в два запроса: поля, затем позиции. Если позиции упали, поля уже записаны, и повтор не должен их слать.
+ * Применённую часть ошибка несёт в `appliedBaseline`; хук страницы берёт её как новую базу для повтора.
+ */
+const savePartial = async ({ values, baseline, steps }: ISavePartialParams): Promise<void> => {
+    let applied = baseline;
+
+    if (!same(to__Entity__MainBody(baseline), to__Entity__MainBody(values))) {
+        await steps.patchMain(values);
+        applied = { ...values, items: baseline.items };
+    }
+
+    if (same(applied.items, values.items)) return;
+
+    try {
+        await steps.patchItems(values.items);
+    } catch (error) {
+        throw withBaseline(error, applied);
+    }
+};
+
+export { readAppliedBaseline, savePartial };
+export type { IPartialSteps };

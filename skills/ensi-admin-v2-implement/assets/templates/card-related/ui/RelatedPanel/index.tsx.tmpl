@@ -1,0 +1,51 @@
+// Эталон в коде: src/pages/customer/ui/Addresses/index.tsx
+// Плейсхолдеры: __Entity__, __entity__. Заголовок удали при переносе.
+
+import { type FC } from 'react';
+
+import { Button } from '@ensi-platform/admin-ui/button';
+import { FlexLayout } from '@ensi-platform/admin-ui/flex-layout';
+
+import { MetaTable } from '@widgets/table';
+
+import { m } from '@shared/lib';
+
+import { use__Entity__RelatedList } from '../../model/hooks/use__Entity__RelatedList';
+import RelatedBulk from './components/RelatedBulk';
+
+interface IRelatedPanelProps {
+    ownerId?: number;
+    canEdit: boolean;
+}
+
+const RelatedPanel: FC<IRelatedPanelProps> = ({ ownerId, canEdit }) => {
+    const { list } = use__Entity__RelatedList(ownerId);
+
+    return (
+        <>
+            {canEdit ? (
+                <FlexLayout justify="end">
+                    <Button size="sm" type="button" variant="secondary">
+                        {m['__entity__.detail.add']()}
+                    </Button>
+                </FlexLayout>
+            ) : null}
+            <MetaTable
+                bulkActions={canEdit ? <RelatedBulk onDelete={() => undefined} /> : undefined}
+                error={list.error}
+                filters={list.filters.values}
+                isFetching={list.isFetching}
+                isLoading={list.isLoading}
+                rows={list.rows}
+                table={list.table}
+                total={list.total}
+                onApplyFilters={list.filters.apply}
+                onRetry={() => {
+                    list.refetch();
+                }}
+            />
+        </>
+    );
+};
+
+export default RelatedPanel;

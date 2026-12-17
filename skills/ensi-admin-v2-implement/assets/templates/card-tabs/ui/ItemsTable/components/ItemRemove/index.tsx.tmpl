@@ -1,0 +1,22 @@
+// Эталон в коде: src/pages/showcase-tabs (маршрут /showcase/card/tabs/1)
+// Также: src/pages/template-record
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type FC } from 'react';
+
+import { Button } from '@ensi-platform/admin-ui/button';
+
+import { m } from '@shared/lib';
+
+interface IItemRemoveProps {
+    canEdit: boolean;
+    onRemove: () => void;
+}
+
+const ItemRemove: FC<IItemRemoveProps> = ({ canEdit, onRemove }) => (
+    <Button disabled={!canEdit} size="sm" type="button" variant="secondary" onClick={onRemove}>
+        {m['common.control.delete']()}
+    </Button>
+);
+
+export default ItemRemove;

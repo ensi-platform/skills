@@ -1,0 +1,62 @@
+// Эталон в коде: src/pages/showcase-partial (маршрут /showcase/card/partial/1)
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { expect, test, vi } from 'vitest';
+
+import { empty__Entity__Values } from '../__entity__-form';
+
+import { readAppliedBaseline, savePartial } from './index';
+
+const baseline = { ...empty__Entity__Values, name: 'Старое', items: [{ id: 1, name: 'Позиция', amount: 1 }] };
+
+const makeSteps = (failItems = false) => ({
+    patchMain: vi.fn().mockResolvedValue(undefined),
+    patchItems: failItems ? vi.fn().mockRejectedValue(new Error('boom')) : vi.fn().mockResolvedValue(undefined),
+});
+
+test('без изменений ни один запрос не уходит', async () => {
+    const steps = makeSteps();
+
+    await savePartial({ values: baseline, baseline, steps });
+
+    expect(steps.patchMain).not.toHaveBeenCalled();
+    expect(steps.patchItems).not.toHaveBeenCalled();
+});
+
+test('меняются только поля: уходит один запрос', async () => {
+    const steps = makeSteps();
+
+    await savePartial({ values: { ...baseline, name: 'Новое' }, baseline, steps });
+
+    expect(steps.patchMain).toHaveBeenCalledTimes(1);
+    expect(steps.patchItems).not.toHaveBeenCalled();
+});
+
+test('позиции упали после полей: ошибка несёт применённую базу', async () => {
+    const steps = makeSteps(true);
+    const values = { ...baseline, name: 'Новое', items: [] };
+
+    const error = await savePartial({ values, baseline, steps }).catch((caught: unknown) => caught);
+
+    expect(readAppliedBaseline(error)).toEqual({ ...baseline, name: 'Новое' });
+});
+
+test('повтор с применённой базой не шлёт поля заново', async () => {
+    const steps = makeSteps();
+    const applied = { ...baseline, name: 'Новое' };
+
+    await savePartial({ values: { ...applied, items: [] }, baseline: applied, steps });
+
+    expect(steps.patchMain).not.toHaveBeenCalled();
+    expect(steps.patchItems).toHaveBeenCalledTimes(1);
+});
+
+test('ошибка первого шага не несёт базу', async () => {
+    const steps = { ...makeSteps(), patchMain: vi.fn().mockRejectedValue(new Error('boom')) };
+
+    const error = await savePartial({ values: { ...baseline, name: 'Новое' }, baseline, steps }).catch(
+        (caught: unknown) => caught
+    );
+
+    expect(readAppliedBaseline(error)).toBeUndefined();
+});

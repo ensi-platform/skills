@@ -1,0 +1,28 @@
+// Эталон в коде: src/pages/showcase-full (маршрут /showcase/card/full/1)
+// Также: src/pages/template-record
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type FC } from 'react';
+
+import { CrudDetailPage } from '@widgets/crud-detail-page';
+
+import { defineSlot } from '@shared/lib';
+
+import __Entity__LinkedProducts from './components/__Entity__LinkedProducts';
+
+interface IProductsPanelProps {
+    canEdit: boolean;
+    canView: boolean;
+    ownerId?: number;
+    pickerOpen: boolean;
+    onAdd: () => void;
+    onClosePicker: () => void;
+}
+
+const ProductsPanel: FC<IProductsPanelProps> = props => (
+    <CrudDetailPage.Panel id="products">
+        <__Entity__LinkedProducts {...props} />
+    </CrudDetailPage.Panel>
+);
+
+export default defineSlot(CrudDetailPage.Panel, ProductsPanel);

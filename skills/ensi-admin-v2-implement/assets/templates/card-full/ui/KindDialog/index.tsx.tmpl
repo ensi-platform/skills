@@ -1,0 +1,66 @@
+// Эталон в коде: src/pages/showcase-full (маршрут /showcase/card/full/1)
+// Также: src/pages/template-record
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type FC } from 'react';
+
+import { useQueryClient } from '@tanstack/react-query';
+
+import { Button } from '@ensi-platform/admin-ui/button';
+import { Form } from '@ensi-platform/admin-ui/form';
+import { Modal } from '@ensi-platform/admin-ui/modal';
+import { FormSelect } from '@ensi-platform/admin-ui/select';
+import { useToast } from '@ensi-platform/admin-ui/toast';
+
+import { patch__Entity__Record, __entity__Keys } from '@entities/__entity__';
+
+import { m, queryErrorMessage } from '@shared/lib';
+
+import { __entity__KindOptions } from '../../model/__entity__-form';
+
+interface IKindDialogProps {
+    recordId: number;
+    kind: string | null;
+    onClose: () => void;
+}
+
+/** Действие с формой в диалоге: свой `Form`, ошибка — тост и повторный throw, успех — инвалидация карточки и закрытие. */
+const KindDialog: FC<IKindDialogProps> = ({ recordId, kind, onClose }) => {
+    const { appendToast } = useToast();
+    const queryClient = useQueryClient();
+
+    const submit = async (values: { kind: string | null }) => {
+        try {
+            await patch__Entity__Record(recordId, { kind: values.kind });
+        } catch (error) {
+            appendToast({ title: queryErrorMessage(error, m['common.detail.saveError']()), variant: 'danger' });
+            throw error;
+        }
+
+        queryClient.invalidateQueries({ queryKey: __entity__Keys.detail(recordId) }).catch(() => undefined);
+        appendToast({ title: m['constants.modalMessages.successUpdate'](), variant: 'success' });
+        onClose();
+    };
+
+    return (
+        <Modal open size="sm" onOpenChange={next => (next ? undefined : onClose())}>
+            <Form initialValues={{ kind }} onSubmit={submit}>
+                <Modal.Header>
+                    <Modal.Title>{m['__entity__.dialogs.kindTitle']()}</Modal.Title>
+                    <Modal.CloseButton size="sm" onClick={onClose} />
+                </Modal.Header>
+                <Modal.Body>
+                    <FormSelect label={m['__entity__.field.kind']()} name="kind" options={__entity__KindOptions()} />
+                </Modal.Body>
+                <Modal.Footer>
+                    <Button type="button" variant="secondary" onClick={onClose}>
+                        {m['common.control.cancel']()}
+                    </Button>
+                    <Button type="submit">{m['common.control.save']()}</Button>
+                </Modal.Footer>
+            </Form>
+        </Modal>
+    );
+};
+
+export default KindDialog;

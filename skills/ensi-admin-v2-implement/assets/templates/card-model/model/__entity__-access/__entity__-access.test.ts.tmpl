@@ -1,0 +1,77 @@
+// Эталон в коде: src/entities/showcase/model (форма, права, конфиг) и src/pages/showcase-single/model/build-detail-config; боевой образец — src/pages/user/model
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { expect, test } from 'vitest';
+
+import { type I__Entity__Access, build__Entity__DetailAccess } from './index';
+
+const full: I__Entity__Access = {
+    LIST: { view: true, create: true },
+    ID: { view: true, edit: true, create: true, delete: true, ACTIVE: { edit: true } },
+};
+const viewOnly: I__Entity__Access = { LIST: { view: true }, ID: { view: true } };
+const onlyActive: I__Entity__Access = { LIST: { view: true }, ID: { view: true, ACTIVE: { edit: true } } };
+const noCreate: I__Entity__Access = { LIST: { view: true }, ID: { view: true, edit: true } };
+
+interface IAccessCase {
+    name: string;
+    access: I__Entity__Access;
+    isCreation: boolean;
+    expected: { canView: boolean; canEdit: boolean; canDelete: boolean; canSave: boolean };
+}
+
+test.each<IAccessCase>([
+    {
+        name: 'все права, карточка',
+        access: full,
+        isCreation: false,
+        expected: { canView: true, canEdit: true, canDelete: true, canSave: true },
+    },
+    {
+        name: 'все права, создание',
+        access: full,
+        isCreation: true,
+        expected: { canView: true, canEdit: true, canDelete: false, canSave: true },
+    },
+    {
+        name: 'только просмотр',
+        access: viewOnly,
+        isCreation: false,
+        expected: { canView: true, canEdit: false, canDelete: false, canSave: false },
+    },
+    {
+        name: 'право только на поле',
+        access: onlyActive,
+        isCreation: false,
+        expected: { canView: true, canEdit: false, canDelete: false, canSave: true },
+    },
+    {
+        name: 'нет права на создание',
+        access: noCreate,
+        isCreation: true,
+        expected: { canView: false, canEdit: false, canDelete: false, canSave: false },
+    },
+])('$name', ({ access, isCreation, expected }) => {
+    const detail = build__Entity__DetailAccess(access, isCreation);
+
+    expect({
+        canView: detail.canView,
+        canEdit: detail.canEdit,
+        canDelete: detail.canDelete,
+        canSave: detail.canSave,
+    }).toEqual(expected);
+});
+
+test('только просмотр: поля только на чтение, переключатель заблокирован', () => {
+    const detail = build__Entity__DetailAccess(viewOnly, false);
+
+    expect(detail.readOnly).toEqual({ name: true, code: true, description: true, amount: true });
+    expect(detail.disabled).toEqual({ active: true });
+});
+
+test('право на поле открывает только это поле', () => {
+    const detail = build__Entity__DetailAccess(onlyActive, false);
+
+    expect(detail.readOnly.name).toBe(true);
+    expect(detail.disabled).toEqual({ active: false });
+});

@@ -1,0 +1,52 @@
+// Эталон в коде: src/pages/showcase-list-multi (маршрут /showcase/list/multi)
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type FC } from 'react';
+
+import { useQueryClient } from '@tanstack/react-query';
+
+import { useToast } from '@ensi-platform/admin-ui/toast';
+
+import { CrudListPage } from '@widgets/crud-list-page';
+import { MetaFilters } from '@widgets/filters';
+import { MetaTable } from '@widgets/table';
+
+import { m, metaListKey } from '@shared/lib';
+
+import { use__Entity__List } from './model/hooks/use__Entity__List';
+import MultiActions from './ui/MultiActions';
+
+const CARD_PATH = '/__entities__';
+
+const __Entity__ListPage: FC = () => {
+    const { access, list, meta } = use__Entity__List();
+    const { appendToast } = useToast();
+    const queryClient = useQueryClient();
+    const sync = () => {
+        queryClient.invalidateQueries({ queryKey: metaListKey }).catch(() => undefined);
+        appendToast({ title: m['__entity__.list.synced'](), variant: 'success' });
+    };
+    const clear = () => {
+        list.filters.reset();
+    };
+
+    return (
+        <CrudListPage
+            access={access}
+            basePath={CARD_PATH}
+            dataTestId="__entities__"
+            filters={MetaFilters}
+            isLoading={meta.isLoading}
+            list={list}
+            table={MetaTable}
+            title={m['__entity__.list.title']()}
+        >
+            <MultiActions onClear={clear} onSync={sync} />
+            <CrudListPage.RowMenu>
+                <CrudListPage.EditAction>{m['common.control.change']()}</CrudListPage.EditAction>
+            </CrudListPage.RowMenu>
+        </CrudListPage>
+    );
+};
+
+export default __Entity__ListPage;

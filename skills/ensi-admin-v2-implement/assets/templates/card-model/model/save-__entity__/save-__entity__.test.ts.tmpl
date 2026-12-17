@@ -1,0 +1,28 @@
+// Эталон в коде: src/entities/showcase/model (форма, права, конфиг) и src/pages/showcase-single/model/build-detail-config; боевой образец — src/pages/user/model
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { expect, test } from 'vitest';
+
+import { empty__Entity__Values } from '../__entity__-form';
+
+import { build__Entity__Patch } from './index';
+
+const initial = { ...empty__Entity__Values, name: 'Имя', description: 'Описание', kind: 'good', amount: 1 };
+
+test('ничего не менялось: patch пустой', () => {
+    expect(build__Entity__Patch(initial, { ...initial })).toEqual({});
+});
+
+test('меняется имя: в patch обрезанное имя', () => {
+    expect(build__Entity__Patch(initial, { ...initial, name: '  Новое  ' })).toEqual({ name: 'Новое' });
+});
+
+test('код в patch не уходит', () => {
+    expect(build__Entity__Patch(initial, { ...initial, code: 'X-1' })).toEqual({});
+});
+
+test('позиции уходят целиком', () => {
+    const items = [{ id: 1, name: 'Строка', amount: 2 }];
+
+    expect(build__Entity__Patch(initial, { ...initial, items })).toEqual({ items });
+});

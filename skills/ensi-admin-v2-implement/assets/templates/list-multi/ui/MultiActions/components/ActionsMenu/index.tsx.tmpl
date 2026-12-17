@@ -1,0 +1,40 @@
+// Эталон в коде: src/pages/showcase-list-multi (маршрут /showcase/list/multi)
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type FC, useState } from 'react';
+
+import { Button } from '@ensi-platform/admin-ui/button';
+import { ContextMenu } from '@ensi-platform/admin-ui/context-menu';
+import { Popover } from '@ensi-platform/admin-ui/popover';
+
+import { m } from '@shared/lib';
+
+interface IActionsMenuProps {
+    onSync: () => void;
+    onClear: () => void;
+}
+
+/** Меню «Действия» в шапке: каждый пункт закрывает меню и вызывает своё действие. */
+const ActionsMenu: FC<IActionsMenuProps> = ({ onSync, onClear }) => {
+    const [open, setOpen] = useState(false);
+    const run = (action: () => void) => () => {
+        setOpen(false);
+        action();
+    };
+
+    return (
+        <Popover isOpen={open} onOpenChange={setOpen}>
+            <Popover.Trigger>
+                <Button type="button" variant="secondary">
+                    {m['common.control.action']()}
+                </Button>
+            </Popover.Trigger>
+            <Popover.Content placement="bottom end">
+                <ContextMenu.Item onClick={run(onSync)}>{m['__entity__.list.sync']()}</ContextMenu.Item>
+                <ContextMenu.Item onClick={run(onClear)}>{m['__entity__.list.clear']()}</ContextMenu.Item>
+            </Popover.Content>
+        </Popover>
+    );
+};
+
+export default ActionsMenu;

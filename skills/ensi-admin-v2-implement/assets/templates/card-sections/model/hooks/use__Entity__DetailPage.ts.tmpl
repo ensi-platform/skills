@@ -1,0 +1,52 @@
+// Эталон в коде: src/pages/showcase-sections (маршрут /showcase/card/sections/1)
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { useMemo } from 'react';
+
+import { useDetailRoute } from '@widgets/crud-detail-page';
+
+import { delete__Entity__Record, __entity__Keys, use__Entity__Detail } from '@entities/__entity__';
+
+import { build__Entity__DetailConfig } from '../build-detail-config';
+import { to__Entity__Form } from '../__entity__-form';
+import { save__Entity__ } from '../save-__entity__';
+
+import { use__Entity__DetailAccess } from './use__Entity__DetailAccess';
+import { use__Entity__Schema } from './use__Entity__Schema';
+
+const LIST_PATH = '/__entities__';
+
+const use__Entity__DetailPage = () => {
+    const route = useDetailRoute();
+    const detail = use__Entity__DetailAccess(route.isCreation);
+    const query = use__Entity__Detail({ id: route.id, enabled: detail.canView && !route.isCreation });
+    const record = query.data;
+    const initialValues = useMemo(() => to__Entity__Form(record), [record]);
+    const validationSchema = use__Entity__Schema();
+
+    return {
+        record,
+        detail,
+        page: {
+            ...build__Entity__DetailConfig({
+                route,
+                access: detail.access,
+                canSave: detail.canSave,
+                readOnly: detail.readOnly,
+                disabled: detail.disabled,
+                query,
+                listPath: LIST_PATH,
+                name: record?.name,
+            }),
+            initialValues,
+            validationSchema,
+            detailKey: __entity__Keys.detail,
+            onSubmit: (values: typeof initialValues) => save__Entity__(values, initialValues, route.id),
+            onDelete: async () => {
+                if (route.id !== undefined) await delete__Entity__Record(route.id);
+            },
+        },
+    };
+};
+
+export { use__Entity__DetailPage };

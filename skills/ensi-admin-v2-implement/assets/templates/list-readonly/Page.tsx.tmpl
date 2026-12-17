@@ -1,0 +1,37 @@
+// Эталон в коде: src/pages/showcase-list-readonly (маршрут /showcase/list/readonly)
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type FC } from 'react';
+
+import { CrudListPage } from '@widgets/crud-list-page';
+import { MetaFilters } from '@widgets/filters';
+import { MetaTable } from '@widgets/table';
+
+import { m } from '@shared/lib';
+
+import { use__Entity__List } from './model/hooks/use__Entity__List';
+
+const CARD_PATH = '/__entities__';
+
+const __Entity__ListPage: FC = () => {
+    const { access, list, meta } = use__Entity__List();
+
+    return (
+        <CrudListPage
+            access={access}
+            basePath={CARD_PATH}
+            dataTestId="__entities__"
+            filters={MetaFilters}
+            isLoading={meta.isLoading}
+            list={list}
+            table={MetaTable}
+            title={m['__entity__.list.title']()}
+        >
+            <CrudListPage.RowMenu>
+                <CrudListPage.EditAction>{m['common.control.change']()}</CrudListPage.EditAction>
+            </CrudListPage.RowMenu>
+        </CrudListPage>
+    );
+};
+
+export default __Entity__ListPage;

@@ -1,0 +1,41 @@
+// Эталон в коде: src/pages/showcase-single (маршрут /showcase/card/single/1)
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { expect, test } from 'vitest';
+
+import { build__Entity__DetailConfig } from './index';
+
+const access = { LIST: { view: true, create: true }, ID: { view: true, edit: true, create: true, delete: true } };
+const query = { isLoading: true, isFetching: true, isError: false, error: null, refetch: () => undefined };
+const input = {
+    route: { id: 7, isCreation: false },
+    access,
+    canSave: true,
+    readOnly: { name: false },
+    disabled: { active: true },
+    query,
+    listPath: '/list',
+    name: 'Северная',
+};
+
+test('isLoading идёт из запроса', () => {
+    expect(build__Entity__DetailConfig(input).isLoading).toBe(true);
+    expect(build__Entity__DetailConfig({ ...input, query: { ...query, isLoading: false } }).isLoading).toBe(false);
+});
+
+test('заголовок: создание и существующая запись', () => {
+    expect(build__Entity__DetailConfig({ ...input, route: { id: undefined, isCreation: true } }).title).toBe(
+        'Новая запись'
+    );
+    expect(build__Entity__DetailConfig(input).title).toBe('Запись Северная');
+});
+
+test('путь списка, права и карты полей проходят без изменений', () => {
+    const config = build__Entity__DetailConfig(input);
+
+    expect(config.listPath).toBe('/list');
+    expect(config.access).toBe(access);
+    expect(config.readOnly).toEqual({ name: false });
+    expect(config.disabled).toEqual({ active: true });
+    expect(config.canSave).toBe(true);
+});

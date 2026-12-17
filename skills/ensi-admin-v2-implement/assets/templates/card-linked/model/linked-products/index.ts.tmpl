@@ -1,0 +1,25 @@
+// Эталон в коде: src/pages/showcase-linked (маршрут /showcase/card/linked/1)
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type ILinkedProductsSource } from '@widgets/linked-products';
+
+import {
+    link__Entity__Products,
+    search__Entity__Products,
+    __entity__Keys,
+    unlink__Entity__Products,
+    use__Entity__ProductsMeta,
+} from '@entities/__entity__';
+
+/** Связанные товары записи для виджета `linked-products`. Объект объявлен константой модуля. */
+const __entity__ProductsSource: ILinkedProductsSource = {
+    storageKey: '__entity__-products',
+    useMeta: use__Entity__ProductsMeta,
+    search: search__Entity__Products,
+    buildFilter: ownerId => ({ owner_id: ownerId }),
+    detailKey: __entity__Keys.detail,
+    link: (ownerId, body) => link__Entity__Products(ownerId, body.ids),
+    unlink: (ownerId, body) => unlink__Entity__Products(ownerId, body.ids),
+};
+
+export { __entity__ProductsSource };

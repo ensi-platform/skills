@@ -1,0 +1,30 @@
+// Эталон в коде: src/entities/showcase/model (форма, права, конфиг) и src/pages/showcase-single/model/build-detail-config; боевой образец — src/pages/user/model
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type IMetaCrudAccess, canEditField, getDetailAccess } from '@shared/lib';
+
+/** Право на отдельное поле лежит рядом с общими правами карточки. */
+type T__Entity__IdAccess = IMetaCrudAccess['ID'] & { ACTIVE?: { edit?: boolean } };
+
+interface I__Entity__Access {
+    LIST: IMetaCrudAccess['LIST'];
+    ID: T__Entity__IdAccess;
+}
+
+/** Права карточки из матрицы: общие флаги, права на поля и карты `readOnly` и `disabled` для формы. */
+const build__Entity__DetailAccess = (access: I__Entity__Access, isCreation: boolean) => {
+    const detail = getDetailAccess(access.ID, isCreation);
+    const active = canEditField(detail.canEdit, access.ID.ACTIVE);
+
+    return {
+        ...detail,
+        active,
+        access,
+        canSave: detail.canEdit || active,
+        readOnly: { name: !detail.canEdit, code: true, description: !detail.canEdit, amount: !detail.canEdit },
+        disabled: { active: !active },
+    };
+};
+
+export { build__Entity__DetailAccess };
+export type { I__Entity__Access };

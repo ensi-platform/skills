@@ -1,0 +1,35 @@
+// Эталон в коде: src/pages/showcase-tabs (маршрут /showcase/card/tabs/1)
+// Также: src/pages/template-record
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type FC } from 'react';
+
+import { CrudDetailPage } from '@widgets/crud-detail-page';
+
+import { m } from '@shared/lib';
+
+import { use__Entity__DetailPage } from './model/hooks/use__Entity__DetailPage';
+import __Entity__Aside from './ui/__Entity__Aside';
+import TabsBody from './ui/TabsBody';
+
+const __Entity__DetailPage: FC = () => {
+    const { record, detail, page } = use__Entity__DetailPage();
+
+    return (
+        <CrudDetailPage {...page}>
+            {detail.canDelete ? (
+                <CrudDetailPage.Header>
+                    <CrudDetailPage.Actions>
+                        <CrudDetailPage.DeleteAction>{m['common.control.delete']()}</CrudDetailPage.DeleteAction>
+                    </CrudDetailPage.Actions>
+                </CrudDetailPage.Header>
+            ) : null}
+            <TabsBody canEdit={detail.canEdit} rows={record?.items ?? []} />
+            <CrudDetailPage.Aside>
+                <__Entity__Aside id={page.route.isCreation ? undefined : page.route.id} record={record} />
+            </CrudDetailPage.Aside>
+        </CrudDetailPage>
+    );
+};
+
+export default __Entity__DetailPage;

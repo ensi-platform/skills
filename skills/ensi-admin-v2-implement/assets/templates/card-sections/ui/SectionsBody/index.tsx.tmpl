@@ -1,0 +1,32 @@
+// Эталон в коде: src/pages/showcase-sections (маршрут /showcase/card/sections/1)
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type FC } from 'react';
+
+import { CrudDetailPage } from '@widgets/crud-detail-page';
+
+import { defineSlot, m } from '@shared/lib';
+
+import ContentSection, { contentFields } from './components/ContentSection';
+import MainSection, { mainFields } from './components/MainSection';
+import MediaSection, { mediaFields } from './components/MediaSection';
+
+/** Ступень 4: три секции одной анкеты и больше. `SectionMenu` без обёртки `div`, у секций записаны `fields`. */
+const SectionsBody: FC = () => (
+    <CrudDetailPage.Body>
+        <CrudDetailPage.SectionMenu
+            defaultSection="main"
+            items={[
+                { id: 'main', fields: mainFields, label: m['__entity__.card.main']() },
+                { id: 'content', fields: contentFields, label: m['__entity__.card.content']() },
+                { id: 'media', fields: mediaFields, label: m['__entity__.card.image']() },
+            ]}
+        >
+            <MainSection />
+            <ContentSection />
+            <MediaSection />
+        </CrudDetailPage.SectionMenu>
+    </CrudDetailPage.Body>
+);
+
+export default defineSlot(CrudDetailPage.Body, SectionsBody);

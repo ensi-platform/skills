@@ -1,0 +1,49 @@
+// Эталон в коде: src/entities/showcase/model (форма, права, конфиг) и src/pages/showcase-single/model/build-detail-config; боевой образец — src/pages/user/model
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { expect, test } from 'vitest';
+
+import { type I__Entity__Record } from '@entities/__entity__';
+
+import { create__Entity__Schema, empty__Entity__Values, to__Entity__Body, to__Entity__Form } from './index';
+
+const record: I__Entity__Record = {
+    id: 5,
+    code: 'S-5',
+    name: 'Имя',
+    description: 'Описание',
+    content: '<p>x</p>',
+    kind: 'good',
+    amount: 2,
+    price: null,
+    active: true,
+    image: [],
+    items: [{ id: 1, name: 'Строка', amount: 1 }],
+    created_at: '2026-03-01T00:00:00.000Z',
+    updated_at: '2026-03-01T00:00:00.000Z',
+};
+
+test('to__Entity__Form: без записи — пустая форма создания', () => {
+    expect(to__Entity__Form()).toBe(empty__Entity__Values);
+});
+
+test('to__Entity__Form: запись переносится в форму, код доступен только на чтение', () => {
+    const form = to__Entity__Form(record);
+
+    expect(form.code).toBe('S-5');
+    expect(form.items).toEqual(record.items);
+});
+
+test('to__Entity__Body: имя обрезается, код в тело не уходит', () => {
+    const body = to__Entity__Body({ ...to__Entity__Form(record), name: '  Новое  ' });
+
+    expect(body.name).toBe('Новое');
+    expect(body).not.toHaveProperty('code');
+});
+
+test('схема: имя обязательно', () => {
+    const schema = create__Entity__Schema({ required: 'обязательно' });
+
+    expect(schema.safeParse({ ...empty__Entity__Values, name: '   ' }).success).toBe(false);
+    expect(schema.safeParse({ ...empty__Entity__Values, name: 'a' }).success).toBe(true);
+});

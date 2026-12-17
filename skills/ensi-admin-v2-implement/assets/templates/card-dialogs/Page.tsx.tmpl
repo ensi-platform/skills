@@ -1,0 +1,61 @@
+// Эталон в коде: src/pages/showcase-dialogs (маршрут /showcase/card/dialogs/1)
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type FC } from 'react';
+
+import { CrudDetailPage } from '@widgets/crud-detail-page';
+
+import { m } from '@shared/lib';
+
+import { use__Entity__DetailPage } from './model/hooks/use__Entity__DetailPage';
+import { useClearItemsDialog } from './ui/ClearItemsDialog/hooks/useClearItemsDialog';
+import { useKindDialog } from './ui/KindDialog/hooks/useKindDialog';
+import __Entity__Aside from './ui/__Entity__Aside';
+import SingleBody from './ui/SingleBody';
+
+/** Действия карточки в диалогах: смена вида (форма) и очистка позиций (подтверждение). */
+const __Entity__DetailPage: FC = () => {
+    const { record, detail, page } = use__Entity__DetailPage();
+    const openKind = useKindDialog();
+    const openClear = useClearItemsDialog();
+    const recordId = page.route.isCreation ? undefined : page.route.id;
+
+    return (
+        <CrudDetailPage {...page}>
+            {detail.canEdit || detail.canDelete ? (
+                <CrudDetailPage.Header>
+                    <CrudDetailPage.Actions>
+                        {detail.canEdit ? (
+                            <CrudDetailPage.Actions.Item
+                                disabled={recordId === undefined}
+                                onClick={() =>
+                                    recordId !== undefined && openKind({ recordId, kind: record?.kind ?? null })
+                                }
+                            >
+                                {m['showcase.dialogs.kindTitle']()}
+                            </CrudDetailPage.Actions.Item>
+                        ) : null}
+                        {detail.canEdit ? (
+                            <CrudDetailPage.Actions.Item
+                                disabled={recordId === undefined}
+                                onClick={() => recordId !== undefined && openClear({ recordId })}
+                            >
+                                {m['showcase.dialogs.clearTitle']()}
+                            </CrudDetailPage.Actions.Item>
+                        ) : null}
+                        {detail.canEdit && detail.canDelete ? <CrudDetailPage.Actions.Separator /> : null}
+                        {detail.canDelete ? (
+                            <CrudDetailPage.DeleteAction>{m['common.control.delete']()}</CrudDetailPage.DeleteAction>
+                        ) : null}
+                    </CrudDetailPage.Actions>
+                </CrudDetailPage.Header>
+            ) : null}
+            <SingleBody />
+            <CrudDetailPage.Aside>
+                <__Entity__Aside id={recordId} record={record} />
+            </CrudDetailPage.Aside>
+        </CrudDetailPage>
+    );
+};
+
+export default __Entity__DetailPage;

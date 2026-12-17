@@ -1,0 +1,24 @@
+// Эталон в коде: src/pages/showcase-groups (маршрут /showcase/card/groups/1)
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type FC } from 'react';
+
+import { FormDropzone } from '@ensi-platform/admin-ui/dropzone';
+
+import { CrudDetailPage } from '@widgets/crud-detail-page';
+
+import { m } from '@shared/lib';
+
+const ImageGroup: FC = () => (
+    <CrudDetailPage.Group level="section" title={m['__entity__.card.image']()}>
+        <FormDropzone
+            accept={{ 'image/*': [] }}
+            label={m['__entity__.field.image']()}
+            layout="grid"
+            maxFiles={1}
+            name="image"
+        />
+    </CrudDetailPage.Group>
+);
+
+export default ImageGroup;

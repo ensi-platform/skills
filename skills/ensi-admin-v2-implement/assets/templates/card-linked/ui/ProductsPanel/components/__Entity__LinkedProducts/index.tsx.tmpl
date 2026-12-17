@@ -1,0 +1,55 @@
+// Эталон в коде: src/pages/showcase-linked (маршрут /showcase/card/linked/1)
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type FC } from 'react';
+
+import { LinkedProducts, useLinkedProducts } from '@widgets/linked-products';
+
+import { __entity__ProductsSource } from '../../../../model/linked-products';
+import __Entity__ProductPicker from '../__Entity__ProductPicker';
+
+interface I__Entity__LinkedProductsProps {
+    canEdit: boolean;
+    canView: boolean;
+    ownerId?: number;
+    pickerOpen: boolean;
+    onAdd: () => void;
+    onClosePicker: () => void;
+}
+
+/** Виджет связанных товаров: список, отвязка с подтверждением, привязка через пикер. */
+const __Entity__LinkedProducts: FC<I__Entity__LinkedProductsProps> = ({
+    canEdit,
+    canView,
+    ownerId,
+    pickerOpen,
+    onAdd,
+    onClosePicker,
+}) => {
+    const linked = useLinkedProducts({ source: __entity__ProductsSource, ownerId, canView, pickerOpen });
+
+    return (
+        <>
+            <LinkedProducts
+                busy={linked.busy}
+                canEdit={canEdit}
+                list={linked.list}
+                onAdd={onAdd}
+                onUnlink={linked.unlinkProducts}
+            />
+            <__Entity__ProductPicker
+                excludeError={linked.linkedIds.error}
+                excludeIds={linked.linkedIds.ids}
+                excludeReady={linked.linkedIds.ready}
+                open={pickerOpen}
+                onClose={onClosePicker}
+                onExcludeRetry={linked.linkedIds.retry}
+                onPick={picked => {
+                    linked.linkProducts(picked).catch(() => undefined);
+                }}
+            />
+        </>
+    );
+};
+
+export default __Entity__LinkedProducts;

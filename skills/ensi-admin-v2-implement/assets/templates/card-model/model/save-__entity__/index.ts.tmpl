@@ -1,0 +1,34 @@
+// Эталон в коде: src/entities/showcase/model (форма, права, конфиг) и src/pages/showcase-single/model/build-detail-config; боевой образец — src/pages/user/model
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type T__Entity__Write, create__Entity__Record, patch__Entity__Record } from '@entities/__entity__';
+
+import { type TFieldModel, apply, diff } from '@shared/lib';
+
+import { type T__Entity__FormValues, to__Entity__Body } from '../__entity__-form';
+
+const requestFields: TFieldModel<T__Entity__FormValues> = {
+    name: value => value.trim(),
+    description: value => value.trim(),
+    code: false,
+};
+
+/** Тело patch: только изменённые поля, с теми же правилами, что и у тела создания. */
+const build__Entity__Patch = (initial: T__Entity__FormValues, values: T__Entity__FormValues) =>
+    apply(diff(initial, values), requestFields, values) as T__Entity__Write;
+
+const save__Entity__ = async (values: T__Entity__FormValues, initial: T__Entity__FormValues, id?: number) => {
+    if (id === undefined) {
+        const created = await create__Entity__Record(to__Entity__Body(values));
+
+        return { id: created.data.id };
+    }
+
+    const patch = build__Entity__Patch(initial, values);
+
+    if (Object.keys(patch).length) await patch__Entity__Record(id, patch);
+
+    return { id };
+};
+
+export { build__Entity__Patch, requestFields, save__Entity__ };

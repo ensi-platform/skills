@@ -1,0 +1,32 @@
+// Эталон в коде: src/pages/showcase-sections (маршрут /showcase/card/sections/1)
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type FC } from 'react';
+
+import { FlexLayout } from '@ensi-platform/admin-ui/flex-layout';
+
+import { CrudDetailPage } from '@widgets/crud-detail-page';
+
+import { m } from '@shared/lib';
+
+import ClassificationFields from './components/ClassificationFields';
+import IdentityGroup from './components/IdentityGroup';
+
+const mainFields = ['name', 'code', 'kind', 'amount'];
+
+/** Раздел с двумя группами: заголовок раздела — `Title`, подписи групп — `Group title`, между ними линия. */
+const MainSection: FC = () => (
+    <CrudDetailPage.SectionMenu.Panel id="main">
+        <CrudDetailPage.Title>{m['__entity__.card.main']()}</CrudDetailPage.Title>
+        <FlexLayout direction="column" gap={16}>
+            <IdentityGroup />
+            <CrudDetailPage.Body.Divider />
+            <CrudDetailPage.Group title={m['__entity__.card.classification']()}>
+                <ClassificationFields />
+            </CrudDetailPage.Group>
+        </FlexLayout>
+    </CrudDetailPage.SectionMenu.Panel>
+);
+
+export default MainSection;
+export { mainFields };

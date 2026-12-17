@@ -1,0 +1,49 @@
+// Эталон в коде: src/pages/showcase-full (маршрут /showcase/card/full/1)
+// Также: src/pages/template-record
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type FC, useMemo } from 'react';
+
+import { CrudDetailPage } from '@widgets/crud-detail-page';
+import { MetaTable } from '@widgets/table';
+
+import { type I__Entity__Item } from '@entities/__entity__';
+
+import { defineSlot, m, metaField, useClientMetaTable } from '@shared/lib';
+
+interface IReadPanelProps {
+    rows: I__Entity__Item[];
+}
+
+const readMeta = () => [
+    metaField({ code: 'id', name: m['common.detail.id'](), type: 'int' }),
+    metaField({ code: 'name', name: m['__entity__.field.name'](), type: 'string' }),
+    metaField({ code: 'amount', name: m['__entity__.field.amount'](), type: 'int' }),
+];
+
+const readFields = readMeta();
+
+/** Таблица только на чтение: строки уже на карточке, пагинации нет. */
+const ReadPanel: FC<IReadPanelProps> = ({ rows }) => {
+    const tableRows = useMemo(() => rows.map(row => ({ ...row })), [rows]);
+    const list = useClientMetaTable({
+        fields: readFields,
+        rows: tableRows,
+        paginated: false,
+    });
+
+    return (
+        <CrudDetailPage.Panel id="read">
+            <MetaTable
+                emptyTitle={m['common.table.noNotes']()}
+                paginated={false}
+                rows={list.rows}
+                table={list.table}
+                total={list.total}
+                onSettings={list.onSettings}
+            />
+        </CrudDetailPage.Panel>
+    );
+};
+
+export default defineSlot(CrudDetailPage.Panel, ReadPanel);

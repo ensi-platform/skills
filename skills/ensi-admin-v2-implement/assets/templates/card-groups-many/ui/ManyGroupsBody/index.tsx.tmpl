@@ -1,0 +1,35 @@
+// Эталон в коде: src/pages/showcase-groups (маршрут /showcase/card/groups-many/1)
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type FC } from 'react';
+
+import { FlexLayout } from '@ensi-platform/admin-ui/flex-layout';
+
+import { CrudDetailPage } from '@widgets/crud-detail-page';
+
+import { defineSlot } from '@shared/lib';
+
+import ImageGroup from '../ImageGroup';
+import KindGroup from '../KindGroup';
+import MainGroup from '../MainGroup';
+import TextGroup from '../TextGroup';
+
+/**
+ * Исключение D-33: по `design` пять групп — ступень `SectionMenu`, но на карточке фида короткие блоки
+ * одной задачи читаются одним скроллом. Группы и линии вместо меню секций.
+ */
+const ManyGroupsBody: FC = () => (
+    <CrudDetailPage.Body>
+        <FlexLayout direction="column" gap={16}>
+            <MainGroup />
+            <CrudDetailPage.Body.Divider />
+            <KindGroup />
+            <CrudDetailPage.Body.Divider />
+            <TextGroup />
+            <CrudDetailPage.Body.Divider />
+            <ImageGroup />
+        </FlexLayout>
+    </CrudDetailPage.Body>
+);
+
+export default defineSlot(CrudDetailPage.Body, ManyGroupsBody);

@@ -1,0 +1,14 @@
+// Эталон в коде: src/entities/showcase/model (форма, права, конфиг) и src/pages/showcase-single/model/build-detail-config; боевой образец — src/pages/user/model
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { useMemo } from 'react';
+
+import { m } from '@shared/lib';
+
+import { create__Entity__Schema } from '../__entity__-form';
+
+/** Схема формы с текстами ошибок. Образец — `src/pages/user/model/hooks/useUserSchema.ts`. */
+const use__Entity__Schema = () =>
+    useMemo(() => create__Entity__Schema({ required: m['constants.errorMessages.required']() }), []);
+
+export { use__Entity__Schema };

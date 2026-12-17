@@ -1,0 +1,55 @@
+// Эталон в коде: src/pages/showcase-groups (маршрут /showcase/card/groups-many/1)
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type IDetailRoute } from '@widgets/crud-detail-page';
+
+import { type IMetaCrudAccess, m } from '@shared/lib';
+
+interface IDetailQuery {
+    isLoading: boolean;
+    isFetching: boolean;
+    isError: boolean;
+    error: unknown;
+    refetch: () => unknown;
+}
+
+interface IBuildDetailConfigInput {
+    route: IDetailRoute;
+    access: IMetaCrudAccess;
+    canSave: boolean;
+    readOnly: Record<string, boolean>;
+    disabled: Record<string, boolean>;
+    query: IDetailQuery;
+    listPath: string;
+    name?: string;
+}
+
+/**
+ * Часть пропсов `CrudDetailPage`, которая не зависит от формы: заголовок, путь списка, права, состояние запроса.
+ * Чистая функция: `isLoading` обязан идти из запроса, а не быть константой.
+ */
+const build__Entity__DetailConfig = ({
+    route,
+    access,
+    canSave,
+    readOnly,
+    disabled,
+    query,
+    listPath,
+    name,
+}: IBuildDetailConfigInput) => ({
+    title: route.isCreation ? m['__entity__.card.titleNew']() : m['__entity__.card.title']({ name: name ?? '' }),
+    listPath,
+    route,
+    access,
+    isLoading: query.isLoading,
+    query,
+    canSave,
+    readOnly,
+    disabled,
+    deleteTitle: m['common.detail.deleteTitle'](),
+    deleteMessage: m['common.detail.deleteMessage'](),
+});
+
+export { build__Entity__DetailConfig };
+export type { IBuildDetailConfigInput };

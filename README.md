@@ -51,7 +51,9 @@ npx skills add ensi-platform/skills
 | **ensi-query-builder** | Create and modify Query classes for spatie/laravel-query-builder. Work with filters, sorting, includes. |
 | **ensi-kafka** | Work with Kafka in Ensi Laravel services. Create producers, consumers, observers, payloads. |
 
-### Ensi Admin Frontend
+### Ensi Admin Frontend v1 (Next.js Pages Router)
+
+For the legacy `admin-gui-frontend` (Next.js Pages Router, `pages/` + `views/` + `api/`, `ListBuilder`). Not for v2.
 
 | Skill | Description |
 |-------|-------------|
@@ -61,6 +63,27 @@ npx skills add ensi-platform/skills
 ```bash
 npx skills add ensi-platform/skills --skill ensi-admin-frontend-pages --skill ensi-admin-frontend-api
 ```
+
+### Ensi Admin Frontend v2 (admin-gui-frontend-v2)
+
+For `admin-gui-frontend-v2` (Vite + TanStack Router/Start, FSD layers, `@ensi-platform/admin-ui`). The skills are written in Russian, use the `ensi-admin-v2-` prefix and do not overlap with the v1 skills above. They reference the app's own files (`src/pages`, `src/widgets/crud-*`, `docs/`, `features/`), so they only make sense inside that project.
+
+| Skill | Description |
+|-------|-------------|
+| **ensi-admin-v2-architecture** | Reference for how v2 screens are built: page anatomy, `crud-*` widgets contract, code placement, shared libs, admin-ui controls. |
+| **ensi-admin-v2-design** | Screen concept and visual rules, screen requirements before planning (nine items, feature survey, input tables, bulk actions), and layout analysis (block order, colours, blocks that are not a form). Adapted from [pbakaus/impeccable](https://github.com/pbakaus/impeccable) (Apache 2.0), see `skills/ensi-admin-v2-design/NOTICE.md`. |
+| **ensi-admin-v2-implement** | Recipes and order of work for implementing an accepted screen plan, with page templates in `assets/templates` and the markup editor rules (manual trigger only: `disable-model-invocation`). |
+
+```bash
+npx skills add ensi-platform/skills \
+  --skill ensi-admin-v2-architecture \
+  --skill ensi-admin-v2-design \
+  --skill ensi-admin-v2-implement
+```
+
+The v2 app does not install them by hand: it lists this repository in the `skills` field of its `package.json` and restores them with `skills sync --frozen-lockfile` (pinned in its `skills-lock.json`).
+
+> **Note:** `npx skills add ensi-platform/skills` without `--skill` (or with `--all`) installs **every** skill in this repository, including both the v1 and the v2 admin frontend skills. Use `--skill` to install only the stack you work on.
 
 ### DevOps
 
@@ -169,6 +192,8 @@ Skills are tested with the following AI assistants:
 
 - **OpenCode** (`opencode`)
 
+The `ensi-admin-v2-*` skills are also used in Cursor: `ensi-admin-v2-implement` is manual-trigger only (`disable-model-invocation`) and can be started from the plan button or next message after plan approval.
+
 ## Documentation
 
 - [Agent Skills Specification](https://agentskills.io)
@@ -181,7 +206,7 @@ Skills are tested with the following AI assistants:
 
 1. Create a directory in `skills/`
 2. Add `SKILL.md` with frontmatter
-3. Ensure `name` is unique
+3. Ensure `name` is unique (the CLI selects skills by frontmatter `name`; keep it equal to the folder name)
 4. Add detailed instructions in the document body
 
 ### Updating a skill

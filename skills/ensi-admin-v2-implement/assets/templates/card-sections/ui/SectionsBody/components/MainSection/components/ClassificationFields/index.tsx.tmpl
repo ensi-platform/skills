@@ -1,0 +1,45 @@
+// Эталон в коде: src/pages/showcase-sections (маршрут /showcase/card/sections/1)
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type FC, useEffect, useRef } from 'react';
+
+import { useFormContext, useWatch } from '@ensi-platform/admin-ui/form';
+import { GridLayout } from '@ensi-platform/admin-ui/grid-layout';
+import { FormNumberInput } from '@ensi-platform/admin-ui/number-input';
+import { FormSelect } from '@ensi-platform/admin-ui/select';
+
+import { use__Entity__Kinds } from '@entities/__entity__';
+
+import { m } from '@shared/lib';
+import { LoadErrorAlert } from '@shared/ui';
+
+import { type T__Entity__FormValues } from '../../../../../../model/__entity__-form';
+import { kindBinding } from '../../../../../../model/kind-binding';
+
+/** Справочник видов с алертом загрузки и зависимое поле: смена вида пишет количество. */
+const ClassificationFields: FC = () => {
+    const kinds = use__Entity__Kinds();
+    const { setValue } = useFormContext<T__Entity__FormValues>();
+    const kind = useWatch<T__Entity__FormValues, 'kind'>({ name: 'kind' });
+    const previous = useRef(kind);
+
+    useEffect(() => {
+        if (previous.current === kind) return;
+
+        previous.current = kind;
+
+        setValue('amount', kindBinding(kind).amount, { shouldDirty: true, shouldValidate: true });
+    }, [kind, setValue]);
+
+    return (
+        <>
+            <LoadErrorAlert error={kinds.error} retrying={kinds.retrying} onRetry={kinds.retry} />
+            <GridLayout cols={2} gap={16}>
+                <FormSelect label={m['__entity__.field.kind']()} name="kind" options={kinds.options} />
+                <FormNumberInput label={m['__entity__.field.amount']()} name="amount" />
+            </GridLayout>
+        </>
+    );
+};
+
+export default ClassificationFields;

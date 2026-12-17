@@ -1,0 +1,35 @@
+// Эталон в коде: src/pages/showcase-list-readonly (маршрут /showcase/list/readonly)
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { useRouterState } from '@tanstack/react-router';
+
+import { search__Entity__Records, use__Entity__Access, use__Entity__Meta } from '@entities/__entity__';
+import { useCurrentUser } from '@entities/user';
+
+import { useMetaList, useQueryAdapter, useStorageAdapter } from '@shared/lib';
+
+/** Права, мета и `useMetaList` списка. Образец — `src/pages/users/model/hooks/useUsersList.ts`. */
+const use__Entity__List = () => {
+    const pathname = useRouterState({ select: state => state.location.pathname });
+    const user = useCurrentUser();
+    const access = use__Entity__Access(user.data?.data.rights_access);
+    const meta = use__Entity__Meta({ enabled: access.LIST.view });
+    const queryAdapter = useQueryAdapter();
+    const storageAdapter = useStorageAdapter(`meta:${pathname}`);
+
+    const list = useMetaList({
+        meta: meta.data,
+        metaError: meta.error,
+        refetchMeta: () => {
+            meta.refetch().catch(() => undefined);
+        },
+        metaFetching: meta.isFetching,
+        search: search__Entity__Records,
+        adapters: [queryAdapter, storageAdapter],
+        enabled: access.LIST.view && meta.isSuccess,
+    });
+
+    return { access, list, meta };
+};
+
+export { use__Entity__List };

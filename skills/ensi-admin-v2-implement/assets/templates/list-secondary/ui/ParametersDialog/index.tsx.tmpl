@@ -1,0 +1,32 @@
+// Эталон в коде: src/pages/showcase-list-secondary (маршрут /showcase/list/secondary)
+// Также: src/pages/template-records
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type FC } from 'react';
+
+import { Button } from '@ensi-platform/admin-ui/button';
+import { Modal } from '@ensi-platform/admin-ui/modal';
+
+import { m } from '@shared/lib';
+
+interface IParametersDialogProps {
+    open: boolean;
+    onClose: () => void;
+}
+
+const ParametersDialog: FC<IParametersDialogProps> = ({ open, onClose }) => (
+    <Modal open={open} size="sm" onOpenChange={next => (next ? undefined : onClose())}>
+        <Modal.Header>
+            <Modal.Title>{m['__entity__.list.parameters']()}</Modal.Title>
+            <Modal.CloseButton size="sm" onClick={onClose} />
+        </Modal.Header>
+        <Modal.Body>{m['__entity__.list.parametersBody']()}</Modal.Body>
+        <Modal.Footer>
+            <Button type="button" variant="secondary" onClick={onClose}>
+                {m['common.control.close']()}
+            </Button>
+        </Modal.Footer>
+    </Modal>
+);
+
+export default ParametersDialog;

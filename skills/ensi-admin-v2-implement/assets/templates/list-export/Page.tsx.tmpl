@@ -1,0 +1,61 @@
+// Эталон в коде: src/pages/showcase-list-export (маршрут /showcase/list/export)
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type FC } from 'react';
+import { useState } from 'react';
+
+import { useToast } from '@ensi-platform/admin-ui/toast';
+
+import { CrudListPage } from '@widgets/crud-list-page';
+import { MetaFilters } from '@widgets/filters';
+import { MetaTable } from '@widgets/table';
+
+import { export__Entity__Records } from '@entities/__entity__';
+
+import { downloadBlob, m, queryErrorMessage } from '@shared/lib';
+
+import { use__Entity__List } from './model/hooks/use__Entity__List';
+import ExportActions from './ui/ExportActions';
+import ExportBulk from './ui/ExportBulk';
+
+const CARD_PATH = '/__entities__';
+
+const __Entity__ListPage: FC = () => {
+    const { access, list, meta } = use__Entity__List();
+    const [exporting, setExporting] = useState(false);
+    const { appendToast } = useToast();
+    const runExport = async () => {
+        setExporting(true);
+
+        try {
+            const csv = await export__Entity__Records();
+
+            downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), '__entity__.csv');
+        } catch (error) {
+            appendToast({ title: queryErrorMessage(error, m['__entity__.list.error']()), variant: 'danger' });
+        } finally {
+            setExporting(false);
+        }
+    };
+
+    return (
+        <CrudListPage
+            access={access}
+            basePath={CARD_PATH}
+            dataTestId="__entities__"
+            filters={MetaFilters}
+            isLoading={meta.isLoading}
+            list={list}
+            table={MetaTable}
+            title={m['__entity__.list.title']()}
+        >
+            <ExportActions exporting={exporting} onExport={runExport} />
+            <CrudListPage.RowMenu>
+                <CrudListPage.EditAction>{m['common.control.change']()}</CrudListPage.EditAction>
+            </CrudListPage.RowMenu>
+            <ExportBulk />
+        </CrudListPage>
+    );
+};
+
+export default __Entity__ListPage;

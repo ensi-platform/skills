@@ -1,0 +1,65 @@
+// Эталон в коде: src/pages/showcase-list-modal-create (маршрут /showcase/list/modal-create)
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type FC } from 'react';
+
+import { useQueryClient } from '@tanstack/react-query';
+
+import { Button } from '@ensi-platform/admin-ui/button';
+import { Form } from '@ensi-platform/admin-ui/form';
+import { Modal } from '@ensi-platform/admin-ui/modal';
+import { useToast } from '@ensi-platform/admin-ui/toast';
+
+import { create__Entity__Record } from '@entities/__entity__';
+
+import { m, metaListKey, queryErrorMessage } from '@shared/lib';
+
+import { create__Entity__Schema, to__Entity__Body, to__Entity__Form, type T__Entity__FormValues } from '../../model/__entity__-form';
+
+import CreateFields from './components/CreateFields';
+
+interface ICreateDialogProps {
+    open: boolean;
+    onClose: () => void;
+}
+
+const CreateDialog: FC<ICreateDialogProps> = ({ open, onClose }) => {
+    const { appendToast } = useToast();
+    const queryClient = useQueryClient();
+    const schema = create__Entity__Schema({ required: m['constants.errorMessages.required']() });
+
+    const submit = async (values: T__Entity__FormValues) => {
+        try {
+            await create__Entity__Record(to__Entity__Body(values));
+        } catch (error) {
+            appendToast({ title: queryErrorMessage(error, m['common.detail.saveError']()), variant: 'danger' });
+            throw error;
+        }
+
+        queryClient.invalidateQueries({ queryKey: metaListKey }).catch(() => undefined);
+        appendToast({ title: m['constants.modalMessages.successUpdate'](), variant: 'success' });
+        onClose();
+    };
+
+    return (
+        <Modal open={open} size="sm" onOpenChange={next => (next ? undefined : onClose())}>
+            <Form initialValues={to__Entity__Form()} validationSchema={schema} onSubmit={submit}>
+                <Modal.Header>
+                    <Modal.Title>{m['__entity__.list.title']()}</Modal.Title>
+                    <Modal.CloseButton size="sm" onClick={onClose} />
+                </Modal.Header>
+                <Modal.Body>
+                    <CreateFields />
+                </Modal.Body>
+                <Modal.Footer>
+                    <Button type="button" variant="secondary" onClick={onClose}>
+                        {m['common.control.cancel']()}
+                    </Button>
+                    <Button type="submit">{m['common.control.save']()}</Button>
+                </Modal.Footer>
+            </Form>
+        </Modal>
+    );
+};
+
+export default CreateDialog;

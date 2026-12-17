@@ -1,0 +1,40 @@
+// Эталон в коде: src/pages/showcase-full (маршрут /showcase/card/full/1)
+// Также: src/pages/template-record
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type FC } from 'react';
+
+import { FormSwitch } from '@ensi-platform/admin-ui/switch';
+
+import { CrudDetailPage } from '@widgets/crud-detail-page';
+
+import { type I__Entity__Record } from '@entities/__entity__';
+
+import { m } from '@shared/lib';
+
+import { __entity__KindOptions } from '../../model/__entity__-form';
+
+interface I__Entity__AsideProps {
+    record?: I__Entity__Record;
+    id?: number;
+}
+
+/** Aside: переключатель состояния, затем служебные данные. Группы отделяются линией сами. */
+const __Entity__Aside: FC<I__Entity__AsideProps> = ({ record, id }) => {
+    const kind = __entity__KindOptions().find(option => option.value === record?.kind);
+
+    return (
+        <>
+            <CrudDetailPage.Aside.Group>
+                <FormSwitch name="active">{m['__entity__.field.active']()}</FormSwitch>
+            </CrudDetailPage.Aside.Group>
+            <CrudDetailPage.Aside.Group>
+                <CrudDetailPage.Aside.Id id={id} />
+                <CrudDetailPage.Aside.Dates createdAt={record?.created_at} updatedAt={record?.updated_at} />
+                <CrudDetailPage.Aside.Item label={m['__entity__.field.kind']()}>{kind?.label}</CrudDetailPage.Aside.Item>
+            </CrudDetailPage.Aside.Group>
+        </>
+    );
+};
+
+export default __Entity__Aside;

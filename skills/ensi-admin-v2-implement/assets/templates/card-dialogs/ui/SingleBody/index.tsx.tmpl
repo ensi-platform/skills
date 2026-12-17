@@ -1,0 +1,34 @@
+// Эталон в коде: src/pages/showcase-dialogs (маршрут /showcase/card/dialogs/1)
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type FC } from 'react';
+
+import { GridLayout } from '@ensi-platform/admin-ui/grid-layout';
+import { FormInput } from '@ensi-platform/admin-ui/input';
+import { FormNumberInput } from '@ensi-platform/admin-ui/number-input';
+import { FormSelect } from '@ensi-platform/admin-ui/select';
+import { FormTextArea } from '@ensi-platform/admin-ui/textarea';
+
+import { CrudDetailPage } from '@widgets/crud-detail-page';
+
+import { defineSlot, m } from '@shared/lib';
+
+import { __entity__KindOptions } from '../../model/__entity__-form';
+
+/** Ступень 2: одна панель полей, без вкладок и меню секций. Права на поля приходят картой `readOnly` из хука. */
+const SingleBody: FC = () => (
+    <CrudDetailPage.Body>
+        <CrudDetailPage.Title>{m['__entity__.card.main']()}</CrudDetailPage.Title>
+        <GridLayout cols={2} gap={16}>
+            <FormInput label={m['__entity__.field.name']()} name="name" />
+            <FormInput label={m['__entity__.field.code']()} name="code" />
+            <FormSelect label={m['__entity__.field.kind']()} name="kind" options={__entity__KindOptions()} />
+            <FormNumberInput label={m['__entity__.field.amount']()} name="amount" />
+            <GridLayout.Item col="full">
+                <FormTextArea label={m['__entity__.field.description']()} name="description" />
+            </GridLayout.Item>
+        </GridLayout>
+    </CrudDetailPage.Body>
+);
+
+export default defineSlot(CrudDetailPage.Body, SingleBody);

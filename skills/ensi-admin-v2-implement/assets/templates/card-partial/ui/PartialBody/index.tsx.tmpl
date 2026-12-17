@@ -1,0 +1,39 @@
+// Эталон в коде: src/pages/showcase-partial (маршрут /showcase/card/partial/1)
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type FC } from 'react';
+
+import { GridLayout } from '@ensi-platform/admin-ui/grid-layout';
+import { FormInput } from '@ensi-platform/admin-ui/input';
+import { FormNumberInput } from '@ensi-platform/admin-ui/number-input';
+import { FormSelect } from '@ensi-platform/admin-ui/select';
+
+import { CrudDetailPage } from '@widgets/crud-detail-page';
+
+import { defineSlot, m } from '@shared/lib';
+
+import { __entity__KindOptions } from '../../model/__entity__-form';
+import ItemsTable from '../ItemsTable';
+
+interface IPartialBodyProps {
+    canEdit: boolean;
+}
+
+/** Две группы — два запроса: поля и позиции сохраняются отдельно (`save-partial`). */
+const PartialBody: FC<IPartialBodyProps> = ({ canEdit }) => (
+    <CrudDetailPage.Body>
+        <CrudDetailPage.Group level="section" title={m['__entity__.card.main']()}>
+            <GridLayout cols={2} gap={16}>
+                <FormInput label={m['__entity__.field.name']()} name="name" />
+                <FormSelect label={m['__entity__.field.kind']()} name="kind" options={__entity__KindOptions()} />
+                <FormNumberInput label={m['__entity__.field.amount']()} name="amount" />
+            </GridLayout>
+        </CrudDetailPage.Group>
+        <CrudDetailPage.Body.Divider />
+        <CrudDetailPage.Group level="section" title={m['__entity__.tabs.items']()}>
+            <ItemsTable canEdit={canEdit} />
+        </CrudDetailPage.Group>
+    </CrudDetailPage.Body>
+);
+
+export default defineSlot(CrudDetailPage.Body, PartialBody);

@@ -1,0 +1,26 @@
+// Эталон в коде: src/pages/showcase-groups (маршрут /showcase/card/groups/1)
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type FC } from 'react';
+
+import { FlexLayout } from '@ensi-platform/admin-ui/flex-layout';
+
+import { CrudDetailPage } from '@widgets/crud-detail-page';
+
+import { defineSlot } from '@shared/lib';
+
+import ImageGroup from '../ImageGroup';
+import MainGroup from '../MainGroup';
+
+/** Ступень 3: две группы одной анкеты друг под другом, между ними линия. `SectionMenu` нет. */
+const TwoGroupsBody: FC = () => (
+    <CrudDetailPage.Body>
+        <FlexLayout direction="column" gap={16}>
+            <MainGroup />
+            <CrudDetailPage.Body.Divider />
+            <ImageGroup />
+        </FlexLayout>
+    </CrudDetailPage.Body>
+);
+
+export default defineSlot(CrudDetailPage.Body, TwoGroupsBody);

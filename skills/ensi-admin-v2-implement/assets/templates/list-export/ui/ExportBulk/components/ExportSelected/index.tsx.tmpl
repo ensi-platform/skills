@@ -1,0 +1,48 @@
+// Эталон в коде: src/pages/showcase-list-export (маршрут /showcase/list/export)
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type FC } from 'react';
+
+import { Button } from '@ensi-platform/admin-ui/button';
+import { useToast } from '@ensi-platform/admin-ui/toast';
+
+import { useBulkSelection } from '@widgets/table';
+
+import { export__Entity__Records } from '@entities/__entity__';
+
+import { downloadBlob, m, queryErrorMessage } from '@shared/lib';
+
+/** Экспорт выбранных строк: пункт панели выбора. */
+const ExportSelected: FC = () => {
+    const { rows } = useBulkSelection();
+    const { appendToast } = useToast();
+    const ids = rows.flatMap(row => {
+        const id = Number(row.id);
+
+        return Number.isFinite(id) ? [id] : [];
+    });
+
+    return (
+        <Button
+            size="sm"
+            type="button"
+            variant="secondary"
+            onClick={async () => {
+                try {
+                    const csv = await export__Entity__Records(ids);
+
+                    downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), '__entity__-selected.csv');
+                } catch (error) {
+                    appendToast({
+                        title: queryErrorMessage(error, m['__entity__.list.error']()),
+                        variant: 'danger',
+                    });
+                }
+            }}
+        >
+            {m['common.control.export']()}
+        </Button>
+    );
+};
+
+export default ExportSelected;

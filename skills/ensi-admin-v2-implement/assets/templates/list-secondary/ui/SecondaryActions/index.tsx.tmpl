@@ -1,0 +1,27 @@
+// Эталон в коде: src/pages/showcase-list-secondary (маршрут /showcase/list/secondary)
+// Также: src/pages/template-records
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type FC } from 'react';
+
+import { Button } from '@ensi-platform/admin-ui/button';
+
+import { CrudListPage } from '@widgets/crud-list-page';
+
+import { defineSlot, m } from '@shared/lib';
+
+interface ISecondaryActionsProps {
+    onOpen: () => void;
+}
+
+/** Шапка: вторичная кнопка слева, главное действие справа. Главных кнопок две не бывает. */
+const SecondaryActions: FC<ISecondaryActionsProps> = ({ onOpen }) => (
+    <CrudListPage.Actions>
+        <Button type="button" variant="secondary" onClick={onOpen}>
+            {m['__entity__.list.parameters']()}
+        </Button>
+        <CrudListPage.CreateAction>{m['common.control.make']()}</CrudListPage.CreateAction>
+    </CrudListPage.Actions>
+);
+
+export default defineSlot(CrudListPage.Actions, SecondaryActions);

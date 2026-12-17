@@ -1,0 +1,137 @@
+// Эталон в коде: src/pages/showcase-linked (маршрут /showcase/card/linked/1)
+// Плейсхолдеры: __Entity__, __entity__, __entities__ (путь), __ENTITY__. Заголовок удали при переносе.
+
+import { type FC, useEffect, useMemo, useState } from 'react';
+
+import { Button } from '@ensi-platform/admin-ui/button';
+
+import { MetaFilters } from '@widgets/filters';
+import { type IPickedProduct } from '@widgets/linked-products';
+import { PickerModal } from '@widgets/picker-modal';
+import { MetaTable } from '@widgets/table';
+
+import { search__Entity__Products, use__Entity__ProductsMeta } from '@entities/__entity__';
+
+import { m, memoryAdapter, useMetaList } from '@shared/lib';
+
+type TRow = Record<string, unknown>;
+
+interface I__Entity__ProductPickerProps {
+    open: boolean;
+    excludeIds: number[];
+    excludeReady: boolean;
+    excludeError?: unknown;
+    onExcludeRetry: () => void;
+    onClose: () => void;
+    onPick: (products: IPickedProduct[]) => void;
+}
+
+const toPicked = (rows: TRow[]): IPickedProduct[] =>
+    rows.flatMap(row => {
+        const id = Number(row.id);
+
+        return Number.isFinite(id) ? [{ id }] : [];
+    });
+
+const useProductPicker = ({
+    open,
+    excludeIds,
+    excludeReady,
+}: Pick<I__Entity__ProductPickerProps, 'open' | 'excludeIds' | 'excludeReady'>) => {
+    const [selected, setSelected] = useState<Map<string, TRow>>(() => new Map());
+    const adapters = useMemo(() => [memoryAdapter()], []);
+    const extraFilter = useMemo(() => ({ exclude_ids: excludeIds }), [excludeIds]);
+    const meta = use__Entity__ProductsMeta();
+    const list = useMetaList({
+        meta: meta.data,
+        metaError: meta.error,
+        refetchMeta: () => {
+            meta.refetch().catch(() => undefined);
+        },
+        metaFetching: meta.isFetching,
+        search: search__Entity__Products,
+        extraFilter,
+        adapters,
+        enabled: open && excludeReady && meta.isSuccess,
+    });
+
+    useEffect(() => {
+        if (!open) setSelected(new Map());
+    }, [open]);
+
+    return { list, selected, setSelected };
+};
+
+const pickerTable = ({
+    picker,
+    open,
+    excludeReady,
+    excludeError,
+    onExcludeRetry,
+}: {
+    picker: ReturnType<typeof useProductPicker>;
+    open: boolean;
+    excludeReady: boolean;
+    excludeError?: unknown;
+    onExcludeRetry: () => void;
+}) => ({
+    error: excludeError ?? picker.list.error,
+    hasActiveFilters: picker.list.filters.chips.length > 0,
+    isFetching: picker.list.isFetching,
+    isLoading: picker.list.isLoading || (open && !excludeReady && excludeError === undefined),
+    isRetrying: excludeError === undefined && picker.list.isRetrying,
+    rows: picker.list.rows,
+    table: picker.list.table,
+    total: picker.list.total,
+    onResetFilters: picker.list.filters.reset,
+    onRetry: excludeError === undefined ? picker.list.refetch : onExcludeRetry,
+});
+
+/** Пикер: мета и поиск локальные, уже связанные товары исключены фильтром. Выбор живёт в модалке. */
+const __Entity__ProductPicker: FC<I__Entity__ProductPickerProps> = ({
+    open,
+    excludeIds,
+    excludeReady,
+    excludeError,
+    onExcludeRetry,
+    onClose,
+    onPick,
+}) => {
+    const picker = useProductPicker({ open, excludeIds, excludeReady });
+    const { list } = picker;
+
+    return (
+        <PickerModal
+            dataTestId="__entity__-picker"
+            filters={MetaFilters}
+            footer={
+                <Button
+                    disabled={picker.selected.size === 0}
+                    type="button"
+                    onClick={() => {
+                        onPick(toPicked([...picker.selected.values()]));
+                        onClose();
+                    }}
+                >
+                    {m['__entity__.linked.addSelected']({ count: picker.selected.size })}
+                </Button>
+            }
+            list={list}
+            open={open}
+            title={m['__entity__.linked.choose']()}
+            onClose={onClose}
+        >
+            <MetaTable
+                {...pickerTable({ picker, open, excludeReady, excludeError, onExcludeRetry })}
+                selection={{
+                    selected: picker.selected,
+                    onSelectedChange: next => {
+                        picker.setSelected(next);
+                    },
+                }}
+            />
+        </PickerModal>
+    );
+};
+
+export default __Entity__ProductPicker;
